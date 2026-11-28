@@ -1,0 +1,214 @@
+<!-- Author: Suoye Gabriel -->
+<!-- Copyright: Public Domain (Free to use). -->
+
+<!--
+ Create a Form Validator for name(only letters), email and password(accept only letters and numbers, 10 characters long)
+-->
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registration Form with Validator</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f4f4f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .form-container {
+        background: #ffffff;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 360px;
+      }
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+        color: #333;
+      }
+      input {
+        width: 100%;
+        padding: 0.6rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-size: 1rem;
+      }
+      input.invalid {
+        border-color: #d93025;
+      }
+      input.valid {
+        border-color: #188038;
+      }
+      .error-msg {
+        color: #d93025;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+        min-height: 1.1em;
+      }
+      button {
+        width: 100%;
+        padding: 0.75rem;
+        background-color: #1a73e8;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.hover {
+        background-color: #1557b0;
+      }
+      #success-msg {
+        color: #188038;
+        font-weight: 600;
+        margin-top: 1rem;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="form-container">
+      <form id="registrationForm" novalidate>
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" placeholder="Letters only" />
+          <div class="error-msg" id="nameError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+          />
+          <div class="error-msg" id="emailError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="10 alphanumeric characters"
+          />
+          <div class="error-msg" id="passwordError"></div>
+        </div>
+
+        <button type="submit">Register</button>
+        <div id="success-msg"></div>
+      </form>
+    </div>
+
+    <script>
+      const form = document.getElementById("registrationForm");
+      const nameInput = document.getElementById("name");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const successMsg = document.getElementById("success-msg");
+
+      // Validation Rules
+      const validators = {
+        name: (value) => {
+          // Allows only uppercase/lowercase letters and spaces between words
+          const nameRegex = /^[A-Za-z]+(?:\s[A-Za-z]+)*$/;
+          if (!value.trim()) return "Name is required.";
+          if (!nameRegex.test(value.trim()))
+            return "Name must contain only letters.";
+          return "";
+        },
+        email: (value) => {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!value.trim()) return "Email is required.";
+          if (!emailRegex.test(value.trim()))
+            return "Please enter a valid email address.";
+          return "";
+        },
+        password: (value) => {
+          // Exactly 10 characters, letters and numbers only
+          const passwordRegex = /^[A-Za-z0-9]{10}$/;
+          if (!value) return "Password is required.";
+          if (!passwordRegex.test(value)) {
+            return "Password must be exactly 10 characters long and contain only letters and numbers.";
+          }
+          return "";
+        },
+      };
+
+      // Helper to display validation state on individual fields
+      function validateField(input, errorElementId, validatorFn) {
+        const errorMessage = validatorFn(input.value);
+        const errorElement = document.getElementById(errorElementId);
+
+        errorElement.textContent = errorMessage;
+
+        if (errorMessage) {
+          input.classList.add("invalid");
+          input.classList.remove("valid");
+          return false;
+        } else {
+          input.classList.remove("invalid");
+          input.classList.add("valid");
+          return true;
+        }
+      }
+
+      // Real-time validation on input
+      nameInput.addEventListener("input", () =>
+        validateField(nameInput, "nameError", validators.name),
+      );
+      emailInput.addEventListener("input", () =>
+        validateField(emailInput, "emailError", validators.email),
+      );
+      passwordInput.addEventListener("input", () =>
+        validateField(passwordInput, "passwordError", validators.password),
+      );
+
+      // Form submission handler
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        successMsg.textContent = "";
+
+        const isNameValid = validateField(
+          nameInput,
+          "nameError",
+          validators.name,
+        );
+        const isEmailValid = validateField(
+          emailInput,
+          "emailError",
+          validators.email,
+        );
+        const isPasswordValid = validateField(
+          passwordInput,
+          "passwordError",
+          validators.password,
+        );
+
+        if (isNameValid && isEmailValid && isPasswordValid) {
+          successMsg.textContent = "Form submitted successfully!";
+          // Proceed with form data submission
+        }
+      });
+    </script>
+  </body>
+</html>
